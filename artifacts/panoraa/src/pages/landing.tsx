@@ -397,6 +397,8 @@ export default function Landing() {
     }
   }, [nameStep]);
 
+  const questionsSky = useMemo(() => computeSky(0), []);
+
   const question = QUESTIONS[step];
   const isLast = step === QUESTIONS.length - 1;
   // Progress: name step = 0%, questions 1-5 = 20%-100%
@@ -439,12 +441,9 @@ export default function Landing() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080b14] text-white flex flex-col items-center justify-center px-4 relative overflow-hidden">
-      {/* Background blobs */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/15 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[50%] bg-purple-600/15 blur-[150px] rounded-full" />
-      </div>
+    <div className="min-h-screen text-white flex flex-col items-center justify-center px-4 relative overflow-hidden">
+      <SkyBackground sky={questionsSky} />
+      <div className="fixed inset-0 pointer-events-none bg-black/25" />
 
       <div className="relative z-10 w-full max-w-2xl">
         <AnimatePresence mode="wait">
