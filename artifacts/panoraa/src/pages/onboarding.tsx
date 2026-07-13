@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { PanoraaLogo } from "@/components/PanoraaLogo";
+import { SkyBackground } from "@/components/SkyBackground";
+import { computeSky } from "@/lib/skyEngine";
 import { motion, AnimatePresence, useAnimation } from "framer-motion";
 import { useLocation } from "wouter";
 import { useUser } from "@clerk/react";
@@ -107,9 +109,11 @@ const FINALE_LINES: Record<string, string> = {
 };
 
 function Spinner({ label = "Setting up your sky…" }: { label?: string }) {
+  const sky = useMemo(() => computeSky(0), []);
   return (
-    <div className="min-h-screen bg-[#080b14] flex items-center justify-center">
-      <div className="flex flex-col items-center gap-4">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
+      <SkyBackground sky={sky} />
+      <div className="relative z-10 flex flex-col items-center gap-4">
         <PanoraaLogo size="lg" showName={false} />
         <div className="w-6 h-6 border-2 border-purple-500/40 border-t-purple-400 rounded-full animate-spin" />
         <p className="text-white/30 text-sm">{label}</p>
@@ -286,6 +290,8 @@ export default function Onboarding() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, profileLoading]);
 
+  const onboardingSky = useMemo(() => computeSky(0), []);
+
   const question = QUESTIONS[step];
   const isLast = step === QUESTIONS.length - 1;
   const progress = (step / QUESTIONS.length) * 100;
@@ -334,11 +340,9 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080b14] text-white flex flex-col items-center justify-center px-4 relative overflow-hidden">
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/15 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[50%] bg-purple-600/15 blur-[150px] rounded-full" />
-      </div>
+    <div className="min-h-screen text-white flex flex-col items-center justify-center px-4 relative overflow-hidden">
+      <SkyBackground sky={onboardingSky} />
+      <div className="fixed inset-0 pointer-events-none bg-black/25" />
 
       <div className="relative z-10 w-full max-w-2xl">
         <AnimatePresence mode="wait">
