@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Panoraa"
+version = "1.0.0"
+id = "artifacts/panoraa"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20523
+
+[services.development]
+run = "pnpm --filter @workspace/panoraa run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/panoraa", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/panoraa/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20523"
+BASE_PATH = "/"

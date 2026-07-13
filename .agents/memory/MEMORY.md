@@ -1,0 +1,3 @@
+- [Literal repo clone workflow](repo-clone-workflow.md) — diff source scaffold vs createArtifact scaffold first; don't fix pre-existing source bugs during a pin-to-pin clone
+- [Panoraa renderer config dual-wiring](panoraa-renderer-config.md) — any new Renderer/Config field must be added in both sky.tsx's ProjectionSettings and config.ts's Config/DEFAULT_CONFIG or it silently no-ops
+- [OurAirports worldwide lookup](panoraa-ourairports.md) — api-server proxies+caches OurAirports CSVs in-memory (like tle.ts pattern); client lib/airports.ts calls /api/airports/*, Renderer.setAirports() replaces static AIRPORTS const
