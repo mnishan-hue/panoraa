@@ -74,7 +74,7 @@ const clerkAppearance = {
     formFieldSuccessText: "text-green-400",
     alertText: "text-red-400",
     logoBox: "flex justify-center py-2",
-    logoImage: "!h-20 !w-auto !max-w-none object-contain",
+    logoImage: "!h-40 !w-auto !max-w-none object-contain",
     socialButtonsBlockButton: "border-white/10 bg-white/5 hover:bg-white/10",
     formButtonPrimary: "bg-purple-600 hover:bg-purple-500",
     formFieldInput: "bg-white/5 border-white/10 text-white",
