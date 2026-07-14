@@ -204,7 +204,7 @@ function FinaleScreen({
 
 function WelcomeScreen({ onBegin, onSignIn }: { onBegin: () => void; onSignIn: () => void }) {
   const sky = useMemo(() => computeSky(0), []);
-  const parallax = useMouseParallax(1);
+  const parallaxRef = useMouseParallax<HTMLDivElement>(1);
   const { count, loading: flightLoading } = useLiveFlights();
   const reducedMotion = useReducedMotion();
 
@@ -213,24 +213,27 @@ function WelcomeScreen({ onBegin, onSignIn }: { onBegin: () => void; onSignIn: (
   const textSecondary = isNight ? 'rgba(255,255,255,0.42)' : 'rgba(8,20,80,0.5)';
   const textTertiary  = isNight ? 'rgba(255,255,255,0.22)' : 'rgba(8,20,80,0.3)';
   const borderColor   = isNight ? 'rgba(255,255,255,0.09)' : 'rgba(30,80,200,0.15)';
-  const px = parallax.x;
-  const py = parallax.y;
 
   return (
     <motion.div
       key="welcome"
+      ref={parallaxRef}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.55 }}
       className="fixed inset-0 flex items-center justify-center overflow-hidden"
+      style={{ ["--px" as string]: 0, ["--py" as string]: 0 } as React.CSSProperties}
     >
       <SkyBackground sky={sky} />
 
       {/* ── Layer 7: Content overlay ── */}
       <div
         className="relative z-20 flex flex-col items-center text-center max-w-2xl px-6 w-full"
-        style={{ transform: `translate(${px * -7}px, ${py * -4}px)` }}
+        style={{
+          transform: "translate3d(calc(var(--px, 0) * -7px), calc(var(--py, 0) * -4px), 0)",
+          willChange: "transform",
+        }}
       >
 
         {/* Logo */}
