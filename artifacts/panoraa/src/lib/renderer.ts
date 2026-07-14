@@ -3,6 +3,7 @@ import type { Meters, Point, ProjectOpts } from "./geo";
 import type { Aircraft } from "./aircraft";
 import type { Config } from "./config";
 import { SFO, type Airport } from "./airports";
+import tzLookup from "tz-lookup";
 import { classifyGlyph, drawAircraftGlyph, GLYPH_SCALE } from "./aircraftGlyph";
 import { computeSky, type Sky, type Tle } from "./celestial";
 import { CONSTELLATIONS } from "./stars";
@@ -719,17 +720,29 @@ function crossTrackMiles(lat: number, lon: number, lat1: number, lon1: number, l
   return Math.asin(Math.sin(d13) * Math.sin(θ13 - θ12)) * R;
 }
 
-/** Approximate destination-side context: straight-line miles remaining and a
- * rough local clock time at the destination, derived from its longitude
- * (15° per hour) since we don't carry a timezone database. */
+/** Destination-side context: straight-line miles remaining and the real civil
+ * local clock time there (actual IANA timezone, DST-aware). Falls back to
+ * longitude-based mean solar time (15° per hour) if the tz lookup fails. */
 function destinationEta(ac: Aircraft): string | null {
   if (ac.lat == null || ac.lon == null || ac.destLat == null || ac.destLon == null) return null;
   const miles = Math.round(greatCircleMiles(ac.lat, ac.lon, ac.destLat, ac.destLon));
-  const offsetHours = Math.round(ac.destLon / 15);
-  const local = new Date(Date.now() + offsetHours * 3600_000);
-  const hh = local.getUTCHours().toString().padStart(2, "0");
-  const mm = local.getUTCMinutes().toString().padStart(2, "0");
-  return `${miles.toLocaleString("en-US")} mi to go   ${hh}:${mm} local`;
+  return `${miles.toLocaleString("en-US")} mi to go   ${localTimeAt(ac.destLat, ac.destLon)} local`;
+}
+
+function localTimeAt(lat: number, lon: number): string {
+  try {
+    const tz = tzLookup(lat, lon);
+    const hh24 = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz });
+    return hh24;
+  } catch {
+    const now = new Date();
+    const utcMin = now.getUTCHours() * 60 + now.getUTCMinutes();
+    let m = (utcMin + (lon / 15) * 60) % 1440;
+    if (m < 0) m += 1440;
+    const hh = Math.floor(m / 60);
+    const mm = Math.floor(m % 60);
+    return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  }
 }
 
 function routePlausible(ac: Aircraft, cfg: Config): boolean {
