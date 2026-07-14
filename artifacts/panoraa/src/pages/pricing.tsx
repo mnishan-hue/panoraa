@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { useUser } from "@clerk/react";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
-import { Check, Star, Zap, Loader2, Tag, X } from "lucide-react";
+import { Check, Star, Zap, Loader2, Tag, X, Moon } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const VITE_RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID as string;
@@ -74,7 +74,17 @@ export default function Pricing() {
   const [couponStatus, setCouponStatus] = useState<{ valid: boolean; message: string; discount?: number; type?: string } | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [activePlan, setActivePlan] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const authFetch = useAuthFetch();
+
+  const showNotice = (message: string) => {
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    setNotice(message);
+    noticeTimer.current = setTimeout(() => setNotice(null), 4500);
+  };
+
+  useEffect(() => () => { if (noticeTimer.current) clearTimeout(noticeTimer.current); }, []);
 
   const validateCoupon = async (plan: string) => {
     if (!couponInput.trim()) return;
@@ -114,13 +124,13 @@ export default function Pricing() {
       });
       const res = await authFetch(`${BASE}/api/subscriptions/trial`, { method: "POST" });
       if (res.status === 409) {
-        alert("You've already used your free trial. Choose a paid plan to continue.");
+        showNotice("You've already used your free hour 🌙 Pick a plan below to keep exploring the sky.");
         return;
       }
       if (!res.ok) throw new Error("Failed to activate trial");
       setLocation("/sky");
     } catch {
-      alert("Failed to start trial. Please try again.");
+      showNotice("Couldn't start your trial. Please try again.");
     } finally {
       setLoading(null);
     }
@@ -133,7 +143,7 @@ export default function Pricing() {
 
     try {
       const loaded = await loadRazorpay();
-      if (!loaded) { alert("Failed to load payment gateway. Please try again."); return; }
+      if (!loaded) { showNotice("Couldn't load the payment gateway. Please try again."); return; }
 
       const res = await authFetch(`${BASE}/api/subscriptions/create-order`, {
         method: "POST",
@@ -174,7 +184,7 @@ export default function Pricing() {
           if (verifyRes.ok) {
             setLocation("/sky");
           } else {
-            alert("Payment verified but activation failed. Contact support.");
+            showNotice("Payment verified but activation failed. Contact support.");
           }
         },
         modal: { ondismiss: () => { setLoading(null); setActivePlan(null); } },
@@ -183,7 +193,7 @@ export default function Pricing() {
       rzp.open();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Payment failed";
-      alert(msg);
+      showNotice(msg);
     } finally {
       setLoading(null);
     }
@@ -195,6 +205,28 @@ export default function Pricing() {
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/15 blur-[120px] rounded-full" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[50%] bg-purple-600/15 blur-[150px] rounded-full" />
       </div>
+
+      <AnimatePresence>
+        {notice && (
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.2 }}
+            className="fixed top-5 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)]"
+          >
+            <div className="flex items-center gap-3 pl-4 pr-3 py-3 rounded-2xl bg-[#0d1120]/95 backdrop-blur border border-white/10 shadow-2xl">
+              <div className="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center shrink-0">
+                <Moon className="w-4 h-4 text-purple-300" />
+              </div>
+              <p className="text-sm text-white/80 leading-snug">{notice}</p>
+              <button onClick={() => setNotice(null)} className="text-white/30 hover:text-white shrink-0 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Header */}
       <header className="relative z-10 border-b border-white/5 px-6 py-5">
