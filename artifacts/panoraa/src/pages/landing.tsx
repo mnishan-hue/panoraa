@@ -401,6 +401,14 @@ export default function Landing() {
   }, [nameStep]);
 
   const questionsSky = useMemo(() => computeSky(0), []);
+  // Add state to track current question index for cinematic sky shifting
+  const [skyRotation, setSkyRotation] = useState(0);
+
+  useEffect(() => {
+    // Shift the sky slightly as the user progresses through questions
+    // This creates a "cinematic" feel of moving through the cosmos
+    setSkyRotation((step + (nameStep ? 0 : 1)) * 15);
+  }, [step, nameStep]);
 
   const question = QUESTIONS[step];
   const isLast = step === QUESTIONS.length - 1;
@@ -445,7 +453,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen text-white flex flex-col items-center justify-center px-4 relative overflow-hidden">
-      <SkyBackground sky={questionsSky} />
+      <SkyBackground sky={questionsSky} rotation={skyRotation} />
       <div className="fixed inset-0 pointer-events-none bg-black/25" />
 
       <div className="relative z-10 w-full max-w-2xl">

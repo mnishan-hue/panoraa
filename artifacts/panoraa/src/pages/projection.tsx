@@ -35,7 +35,7 @@ export default function Projection() {
         .animate-dash { animation: dash 10s linear infinite; }
       `}} />
 
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-[#080b14]/80 backdrop-blur-xl border-b border-white/5 py-4" : "bg-transparent py-6"}`}>
+      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-[#080b14]/60 backdrop-blur-xl border-b border-white/10 py-4" : "bg-transparent py-6"}`}>
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center">
@@ -80,7 +80,7 @@ export default function Projection() {
             </div>
             <div className="flex flex-wrap justify-center gap-3">
               {['Works with any projector', 'Ultra-low latency', 'Auto-calibrated'].map((badge) => (
-                <div key={badge} className="px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/10 text-xs font-medium text-white/70 backdrop-blur-sm">{badge}</div>
+                <div key={badge} className="px-4 py-1.5 rounded-full bg-white/[0.02] border border-white/10 text-xs font-medium text-white/60 backdrop-blur-md transition-all hover:bg-white/[0.05] hover:text-white/80">{badge}</div>
               ))}
             </div>
           </motion.div>
@@ -88,8 +88,8 @@ export default function Projection() {
 
         <section className="py-12 px-6">
           <div className="max-w-[1200px] mx-auto relative">
-            <div className="w-full h-[600px] md:h-[700px] bg-gradient-to-b from-[#030408] to-[#0a0f1e] rounded-[2.5rem] border border-white/10 overflow-hidden relative shadow-[0_0_80px_-20px_rgba(59,130,246,0.3)] flex flex-col justify-end">
-              <div className="absolute top-6 right-6 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full">
+            <div className="w-full h-[600px] md:h-[700px] bg-gradient-to-b from-[#030408] to-[#0a0f1e] rounded-[2.5rem] border-t border-white/20 border-x border-white/10 border-b border-white/5 overflow-hidden relative shadow-[0_0_80px_-20px_rgba(59,130,246,0.3)] flex flex-col justify-end">
+              <div className="absolute top-6 right-6 z-20 flex items-center gap-2 bg-black/40 backdrop-blur-xl border border-white/10 px-3 py-1.5 rounded-full">
                 <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                 <span className="text-xs font-bold tracking-widest text-red-500">LIVE</span>
               </div>
@@ -143,7 +143,7 @@ export default function Projection() {
                 <div className="w-[60%] h-2 bg-white/5 rounded-full blur-[2px]" />
               </div>
 
-              <div className="absolute bottom-8 left-8 z-20 bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl p-4 shadow-2xl max-w-sm">
+              <div className="absolute bottom-8 left-8 z-20 bg-black/40 backdrop-blur-2xl border border-white/10 rounded-2xl p-4 shadow-[0_8px_32px_0_rgba(0,0,0,0.8)] max-w-sm">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center shrink-0">
                     <Plane className="w-5 h-5 text-blue-400" />

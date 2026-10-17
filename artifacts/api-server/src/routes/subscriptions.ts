@@ -229,8 +229,10 @@ router.post("/subscriptions/verify-payment", requireAuth, async (req, res) => {
     // Verify signature
     const secret = process.env.RAZORPAY_KEY_SECRET ?? "";
     const body = razorpay_order_id + "|" + razorpay_payment_id;
-    const expectedSig = crypto.createHmac("sha256", secret).update(body).digest("hex");
-    if (expectedSig !== razorpay_signature) {
+    const expectedSig = crypto.createHmac("sha256", secret).update(body).digest();
+    const actualSig = Buffer.from(razorpay_signature, "hex");
+
+    if (actualSig.length !== expectedSig.length || !crypto.timingSafeEqual(actualSig, expectedSig)) {
       res.status(400).json({ error: "Invalid payment signature" });
       return;
     }
@@ -299,7 +301,7 @@ router.post("/subscriptions/webhook", async (req, res) => {
   try {
     const rawBody = JSON.stringify(req.body);
     const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
-    if (sig && secret && expected !== sig) {
+    if (!sig || !secret || expected !== sig) {
       res.status(400).json({ error: "Invalid webhook signature" });
       return;
     }

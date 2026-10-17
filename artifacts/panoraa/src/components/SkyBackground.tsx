@@ -25,8 +25,13 @@ const KEYFRAMES = `
     0%,100% { box-shadow:0 0 22px 8px rgba(200,220,255,0.18); }
     50%      { box-shadow:0 0 40px 16px rgba(200,220,255,0.32); }
   }
+  @keyframes panoraa-dust-drift {
+    0%,100% { transform: translate(0,0); }
+    50%      { transform: translate(var(--dx), var(--dy)); }
+  }
   @keyframes panoraa-orbit {
     from { transform:rotate(0deg); }
+
     to   { transform:rotate(360deg); }
   }
 `;
@@ -77,6 +82,48 @@ const ORBIT_RINGS = [
   { sz: 480, dur: 50, rev: true, color: "rgba(168,85,247,0.07)", dotSz: 4, dotClr: "#c084fc", dotGlow: "rgba(192,132,252,0.8)" },
   { sz: 630, dur: 70, rev: false, color: "rgba(34,211,238,0.045)", dotSz: 3, dotClr: "#22d3ee", dotGlow: "rgba(34,211,238,0.7)" },
 ];
+
+const dustParticles = Array.from({ length: 50 }, (_, i) => ({
+  id: i,
+  x: (i * 131.7 + 42.1) % 100,
+  y: (i * 97.3 + 11.5) % 100,
+  size: 1 + (i % 2) * 0.5,
+  delay: (i * 0.23) % 5,
+  dur: 15 + (i % 4) * 5,
+  driftX: (i % 3 - 1) * 20,
+  driftY: (i % 2 - 1) * 20,
+}));
+
+const LivingVoid = memo(function LivingVoid({ reducedMotion }: { reducedMotion: boolean }) {
+  return (
+    <div
+      className="absolute inset-0 overflow-hidden pointer-events-none"
+      style={{ transform: parallaxTranslate(10, 10), willChange: "transform" }}
+    >
+      {dustParticles.map((p) => (
+        <div
+          key={p.id}
+          style={{
+            position: "absolute",
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            width: p.size,
+            height: p.size,
+            borderRadius: "50%",
+            background: "white",
+            opacity: 0.15 + (p.id % 3) * 0.05,
+            filter: "blur(0.5px)",
+            animation: reducedMotion
+              ? "none"
+              : `panoraa-dust-drift ${p.dur}s ease-in-out ${p.delay}s infinite`,
+            ["--dx" as string]: `${p.driftX}px`,
+            ["--dy" as string]: `${p.driftY}px`,
+          } as React.CSSProperties}
+        />
+      ))}
+    </div>
+  );
+});
 
 /**
  * Each layer below is memoized so a parent re-render (e.g. `sky` easing
@@ -352,9 +399,10 @@ const PlanesLayer = memo(function PlanesLayer({
  * (see `useMouseParallax`), never through React state — so mouse movement
  * never triggers a re-render here, only cheap compositor work.
  */
-export function SkyBackground({ sky }: { sky: SkyConfig }) {
+export function SkyBackground({ sky, rotation = 0 }: { sky: SkyConfig; rotation?: number }) {
   const parallaxRef = useMouseParallax<HTMLDivElement>(1);
   const reducedMotion = useReducedMotion();
+
 
   const isNight = sky.starOpacity > 0.4;
   const isGolden = sky.phase === "golden_hour" || sky.phase === "dawn";
@@ -370,7 +418,13 @@ export function SkyBackground({ sky }: { sky: SkyConfig }) {
     <div
       ref={parallaxRef}
       className="fixed inset-0 overflow-hidden pointer-events-none"
-      style={{ ["--px" as string]: 0, ["--py" as string]: 0 } as React.CSSProperties}
+      style={{
+        ["--px" as string]: 0,
+        ["--py" as string]: 0,
+        transform: `rotate(${rotation}deg)`,
+        transition: "transform 1.5s cubic-bezier(0.22, 1, 0.36, 1)",
+        willChange: "transform",
+      } as React.CSSProperties}
     >
       {/* CSS keyframe injector */}
       <style>{KEYFRAMES}</style>
@@ -383,7 +437,7 @@ export function SkyBackground({ sky }: { sky: SkyConfig }) {
           transition: "background 4s ease",
         }}
       />
-
+      <LivingVoid reducedMotion={reducedMotion} />
       {/* Horizon atmosphere glow */}
       <div
         className="absolute inset-0"

@@ -1,7 +1,10 @@
 import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction } from "express";
 
-const JWT_SECRET = process.env.ADMIN_JWT_SECRET ?? "panoraa-admin-secret-change-in-prod";
+const JWT_SECRET = process.env.ADMIN_JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error("ADMIN_JWT_SECRET environment variable is required for administrative access.");
+}
 
 export interface AdminPayload {
   adminId: string;

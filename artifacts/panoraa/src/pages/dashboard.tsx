@@ -115,8 +115,12 @@ function AircraftRow({ ac, selected, onClick }: { ac: Aircraft; selected: boolea
   const barColor = alt > 30000 ? '#c4b5fd' : alt > 15000 ? '#93c5fd' : alt > 4000 ? '#5eead4' : '#fcd34d';
   const textColor = alt > 30000 ? 'text-purple-300' : alt > 15000 ? 'text-blue-300' : alt > 4000 ? 'text-teal-300' : 'text-yellow-300';
   return (
-    <button onClick={onClick}
-      className={`w-full px-3 py-3 flex items-center gap-2.5 text-left transition-colors rounded-xl hover:bg-white/[0.04] ${selected ? "bg-white/[0.06] border border-white/10" : ""}`}>
+    <motion.button
+      whileHover={{ scale: 1.01, x: 2 }}
+      whileTap={{ scale: 0.98 }}
+      onClick={onClick}
+      className={`w-full px-3 py-3 flex items-center gap-2.5 text-left transition-all rounded-xl ${selected ? "bg-white/[0.08] border border-white/10 shadow-lg shadow-black/20" : "bg-transparent hover:bg-white/[0.04] border border-transparent"}`}
+    >
       {/* Altitude bar */}
       <div className="relative w-1.5 h-9 bg-white/[0.06] rounded-full shrink-0 overflow-hidden">
         <div
@@ -124,7 +128,7 @@ function AircraftRow({ ac, selected, onClick }: { ac: Aircraft; selected: boolea
           style={{ height: `${altPct}%`, background: barColor, boxShadow: `0 0 4px ${barColor}88` }}
         />
       </div>
-      <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center shrink-0">
+      <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center shrink-0 border border-white/5">
         <Plane className={`w-3.5 h-3.5 ${textColor}`} />
       </div>
       <div className="flex-1 min-w-0">
@@ -135,7 +139,7 @@ function AircraftRow({ ac, selected, onClick }: { ac: Aircraft; selected: boolea
         <div className={`text-xs font-mono ${textColor}`}>{formatAlt(ac)}</div>
         <div className="text-xs text-white/40 font-mono">{formatSpeed(ac)}</div>
       </div>
-    </button>
+    </motion.button>
   );
 }
 
@@ -591,7 +595,7 @@ export default function Dashboard() {
         </div>
 
         {/* ③ Sidebar border tinted by sky accent */}
-        <aside className="w-[300px] shrink-0 border-l bg-[#080b14]/95 backdrop-blur-xl flex-col overflow-hidden hidden lg:flex"
+        <aside className="w-[300px] shrink-0 border-l border-white/10 bg-[#080b14]/60 backdrop-blur-xl flex-col overflow-hidden hidden lg:flex"
           style={{ borderColor: withAlpha(accent, 0.12) }}>
           <div className="px-4 py-4 border-b border-white/5">
             <div className="flex items-center justify-between mb-4">
@@ -641,7 +645,7 @@ export default function Dashboard() {
             {selected && (
               <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                className="border-t border-white/10 bg-[#0c1022] shrink-0 overflow-y-auto max-h-[60%]">
+                className="border-t border-white/10 bg-[#0c1022]/60 backdrop-blur-lg shrink-0 overflow-y-auto max-h-[60%]">
 
                 {photo?.url && (
                   <div className="relative w-full h-32 overflow-hidden">

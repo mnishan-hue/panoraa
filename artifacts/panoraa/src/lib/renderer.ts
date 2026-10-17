@@ -67,6 +67,7 @@ interface Visible {
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
   private tracks = new Map<string, Track>();
+  private cleanupTimer = 0;
   private raf = 0;
   private dpr = 1;
   private w = 0;
@@ -112,10 +113,12 @@ export class Renderer {
       this.draw();
     };
     this.raf = requestAnimationFrame(loop);
+    this.cleanupTimer = window.setInterval(() => this.cleanupTracks(), 30000);
   }
 
   stop(): void {
     cancelAnimationFrame(this.raf);
+    if (this.cleanupTimer) clearInterval(this.cleanupTimer);
   }
 
   resize(): void {
@@ -179,6 +182,16 @@ export class Renderer {
       }
     }
     return lastS.m;
+  }
+
+  private cleanupTracks(): void {
+    const now = performance.now();
+    const cfg = this.getConfig();
+    for (const [hex, tr] of this.tracks) {
+      if ((now - tr.lastSeen) / 1000 > cfg.staleSec) {
+        this.tracks.delete(hex);
+      }
+    }
   }
 
   private draw(): void {
@@ -368,6 +381,10 @@ export class Renderer {
   private drawSky(cfg: Config, proj: ProjOpts): void {
     const ctx = this.ctx;
     const b = cfg.brightness;
+
+    // Use additive blending for celestial bodies to create a natural 'bloom' effect
+    ctx.globalCompositeOperation = 'lighter';
+
     if (cfg.showStars && this.sky.stars.length) {
       const pts = new Map<string, Point>();
       for (const s of this.sky.stars) {
@@ -419,6 +436,10 @@ export class Renderer {
         if (iss) this.skyLabel({ x: p.x + 6, y: p.y - 6 }, "ISS", cfg, 0.9 * b, "#8CFFD6");
       }
     }
+
+    // Reset blending mode to default
+    ctx.globalCompositeOperation = 'source-over';
+  }
   }
 
   private drawPlanet(p: Point, pl: { id?: string; name?: string; mag?: number }, cfg: Config, b: number): void {

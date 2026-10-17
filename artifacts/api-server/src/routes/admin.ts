@@ -121,27 +121,6 @@ router.get("/admin/payments", requireAdmin, async (req, res) => {
   }
 });
 
-// POST /api/admin/seed — seed first admin (only works if no admins exist)
-router.post("/admin/seed", async (req, res) => {
-  try {
-    const existing = await db.select({ count: count() }).from(adminUsersTable);
-    if (existing[0].count > 0) {
-      res.status(409).json({ error: "Admin already seeded" });
-      return;
-    }
-
-    const passwordHash = await bcrypt.hash("panoraa2025", 12);
-    const [admin] = await db.insert(adminUsersTable).values({
-      email: "admin@panoraa",
-      passwordHash,
-      role: "superadmin",
-    }).returning();
-
-    res.status(201).json({ id: admin.id, email: admin.email, role: admin.role });
-  } catch (err) {
-    req.log.error(err, "POST /api/admin/seed failed");
-    res.status(500).json({ error: "Server error" });
-  }
-});
+// POST /api/admin/login
 
 export default router;

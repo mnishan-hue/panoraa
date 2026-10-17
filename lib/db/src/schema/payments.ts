@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 
 export const paymentsTable = pgTable("payments", {
   id: uuid("id").primaryKey().defaultRandom(),
-  userId: uuid("user_id").notNull(),
+  userId: uuid("user_id").notNull().references(() => usersTable.id),
   subscriptionId: uuid("subscription_id"),
   razorpayPaymentId: text("razorpay_payment_id").unique(),
   razorpayOrderId: text("razorpay_order_id"),

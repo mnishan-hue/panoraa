@@ -9,7 +9,7 @@ const TABS = [
   { label: "Account", icon: User, href: "/account" },
 ];
 
-const HIDDEN_PATHS = ["/", "/home", "/sign-in", "/sign-up", "/sky", "/projection", "/privacy", "/terms"];
+const HIDDEN_PATHS = ["/", "/home", "/sign-in", "/sign-up", "/privacy", "/terms"];
 
 export function BottomNav() {
   const [location] = useLocation();
@@ -27,6 +27,7 @@ export function BottomNav() {
           return (
             <Link key={label} href={href}>
               <button
+                aria-label={label}
                 className={`flex-1 flex flex-col items-center justify-center gap-1 min-h-[52px] min-w-[44px] transition-colors cursor-pointer ${
                   active ? "text-blue-400" : "text-white/35 hover:text-white/60"
                 }`}
